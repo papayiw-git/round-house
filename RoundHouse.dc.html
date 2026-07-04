@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body { background: #E9E2D4; font-family: 'Sarabun','Nunito',sans-serif; }
+  .rb-scroll::-webkit-scrollbar { width: 0; height: 0; }
+  @keyframes rb-fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+  @keyframes rb-sheet { from { transform: translateY(100%); } to { transform: translateY(0); } }
+  @keyframes rb-pop { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); } 100% { transform: scale(1); opacity: 1; } }
+  @keyframes rb-toast { from { transform: translate(-50%,24px); opacity: 0; } to { transform: translate(-50%,0); opacity: 1; } }
+</style>
+</helmet>
+
+<div style="height:{{ shellH }};width:100%;overflow:hidden;display:flex;justify-content:center;align-items:flex-start;background:radial-gradient(1200px 620px at 50% -12%, #F2ECDE, #E4DCCB);">
+<div style="width:100%;max-width:440px;height:{{ shellH }};background:#FBF8F1;position:relative;display:flex;flex-direction:column;box-shadow:0 0 60px rgba(74,60,40,.14);overflow:hidden;">
+
+  <!-- TOP BAR -->
+  <div style="position:sticky;top:0;z-index:20;background:rgba(251,248,241,.92);backdrop-filter:blur(10px);border-bottom:1px solid #EFE8D9;padding:14px 18px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <div style="width:34px;height:34px;border-radius:11px;background:#E4F0E2;display:flex;align-items:center;justify-content:center;color:#3E8E4F;">{{ logoIcon }}</div>
+      <div>
+        <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#2E3A2E;line-height:1.2;">{{ t.brand }}</div>
+        <div style="font-size:10.5px;color:#8A917F;line-height:1.35;letter-spacing:.02em;">{{ t.tagline }}</div>
+      </div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div style="display:flex;background:#F0EADB;border-radius:9px;padding:2px;">
+        <button onClick="{{ setTH }}" style="{{ thBtnStyle }}" aria-label="ภาษาไทย">TH</button>
+        <button onClick="{{ setEN }}" style="{{ enBtnStyle }}" aria-label="English">EN</button>
+      </div>
+      <button onClick="{{ toggleMenu }}" aria-label="{{ t.menu }}" style="width:34px;height:34px;border-radius:10px;border:1px solid #EBE3D3;background:#fff;display:flex;align-items:center;justify-content:center;color:#5B6356;cursor:pointer;">{{ menuIcon }}</button>
+    </div>
+  </div>
+
+  <!-- DROPDOWN MENU -->
+  <sc-if value="{{ menuOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ closeMenu }}" style="position:absolute;inset:0;z-index:30;animation:rb-fade .15s;">
+      <div style="position:absolute;top:60px;right:16px;background:#fff;border:1px solid #ECE4D4;border-radius:14px;box-shadow:0 18px 40px rgba(60,48,30,.18);width:230px;padding:6px;" onClick="{{ stop }}">
+        <div style="padding:8px 12px 6px;font-size:11px;font-weight:700;color:#A29A88;letter-spacing:.04em;">{{ t.demoStates }}</div>
+        <button onClick="{{ goEmpty }}" style="{{ menuItemStyle }}">{{ boxIcon }}<span>{{ t.viewEmpty }}</span></button>
+        <button onClick="{{ goError }}" style="{{ menuItemStyle }}">{{ alertIcon }}<span>{{ t.viewError }}</span></button>
+        <div style="height:1px;background:#F0EADB;margin:5px 8px;"></div>
+        <button onClick="{{ resetData }}" style="{{ menuItemDangerStyle }}">{{ resetIcon }}<span>{{ t.resetData }}</span></button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- SCROLL AREA -->
+  <div class="rb-scroll" style="flex:1;overflow-y:auto;padding:0 0 96px;">
+
+    <!-- ============ HOME ============ -->
+    <sc-if value="{{ scHome }}" hint-placeholder-val="{{ true }}">
+    <div data-screen-label="Home" style="animation:rb-fade .28s;">
+      <div style="padding:18px 18px 6px;">
+        <div style="font-size:13px;color:#8A917F;line-height:1.6;">{{ greeting }} · {{ todayLabel }}</div>
+        <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:23px;color:#2E3A2E;margin:4px 0 0;line-height:1.5;">{{ t.homeTitle }}</h1>
+      </div>
+
+      <div style="margin:12px 18px;background:linear-gradient(160deg,#3E8E4F,#347F45);border-radius:20px;padding:18px;color:#fff;display:flex;align-items:center;gap:16px;box-shadow:0 12px 26px rgba(52,127,69,.28);">
+        <div style="position:relative;width:76px;height:76px;flex-shrink:0;">{{ progressRing }}</div>
+        <div style="flex:1;">
+          <div style="font-size:13px;opacity:.9;line-height:1.6;">{{ t.todayProgress }}</div>
+          <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:19px;line-height:1.45;margin:2px 0;">{{ houseHeadline }}</div>
+          <div style="font-size:12px;opacity:.85;line-height:1.6;">{{ houseSub }}</div>
+        </div>
+      </div>
+
+      <div style="padding:10px 18px 6px;display:flex;align-items:center;justify-content:space-between;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <span style="color:#C8703C;">{{ alertIcon }}</span>
+          <h2 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#2E3A2E;margin:0;line-height:1.5;">{{ t.longOverdue }}</h2>
+        </div>
+        <span style="font-size:12px;color:#B04A2F;font-weight:700;background:#FBEAE1;padding:3px 9px;border-radius:20px;">{{ longCount }}</span>
+      </div>
+      <sc-for list="{{ topOverdue }}" as="o" hint-placeholder-count="3">
+        <button onClick="{{ o.open }}" style="width:calc(100% - 36px);margin:6px 18px;background:#fff;border:1px solid #EFE8D9;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;cursor:pointer;text-align:left;">
+          <div style="width:38px;height:38px;border-radius:11px;background:#FBEEE6;display:flex;align-items:center;justify-content:center;color:#C8703C;flex-shrink:0;">{{ o.iconEl }}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-weight:600;font-size:14.5px;color:#2E3A2E;line-height:1.6;">{{ o.taskName }}</div>
+            <div style="font-size:12px;color:#8A917F;line-height:1.6;">{{ o.roomName }} · {{ o.cycleLabel }}</div>
+          </div>
+          <div style="text-align:right;flex-shrink:0;">
+            <div style="font-weight:700;font-size:13px;color:#B04A2F;line-height:1.5;">{{ o.daysLabel }}</div>
+            <div style="font-size:11px;color:#A79A85;line-height:1.5;">{{ o.lastLabel }}</div>
+          </div>
+        </button>
+      </sc-for>
+
+      <div style="padding:16px 18px 6px;display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:15px;color:#2E3A2E;margin:0;">{{ t.byRoom }}</h2>
+        <button onClick="{{ goRooms }}" style="font-size:12.5px;color:#3E8E4F;font-weight:700;background:none;border:none;cursor:pointer;display:flex;align-items:center;gap:2px;">{{ t.seeAll }}{{ chevronIcon }}</button>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:6px 18px;">
+        <sc-for list="{{ roomsHome }}" as="r" hint-placeholder-count="4">
+          <button onClick="{{ r.open }}" style="background:#fff;border:1px solid #EFE8D9;border-radius:16px;padding:13px;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:8px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;">
+              <div style="width:36px;height:36px;border-radius:11px;background:#EEF4EC;display:flex;align-items:center;justify-content:center;color:#3E8E4F;">{{ r.iconEl }}</div>
+              <span style="{{ r.badgeStyle }}">{{ r.badgeText }}</span>
+            </div>
+            <div style="font-weight:700;font-size:14.5px;color:#2E3A2E;line-height:1.5;">{{ r.name }}</div>
+            <div style="height:6px;background:#F0EFE7;border-radius:20px;overflow:hidden;"><div style="{{ r.barStyle }}"></div></div>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ ROOMS ============ -->
+    <sc-if value="{{ scRooms }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Rooms" style="animation:rb-fade .28s;padding:18px 18px 0;">
+      <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:22px;color:#2E3A2E;margin:0;line-height:1.5;">{{ t.roomsTitle }}</h1>
+      <p style="font-size:13px;color:#8A917F;margin:5px 0 14px;line-height:1.85;">{{ t.roomsSub }}</p>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <sc-for list="{{ roomsView }}" as="r" hint-placeholder-count="6">
+          <button onClick="{{ r.open }}" style="background:#fff;border:1px solid #EFE8D9;border-radius:16px;padding:14px;display:flex;align-items:center;gap:13px;cursor:pointer;text-align:left;">
+            <div style="width:46px;height:46px;border-radius:13px;background:#EEF4EC;display:flex;align-items:center;justify-content:center;color:#3E8E4F;flex-shrink:0;">{{ r.iconEl }}</div>
+            <div style="flex:1;min-width:0;">
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span style="font-weight:700;font-size:15.5px;color:#2E3A2E;line-height:1.5;">{{ r.name }}</span>
+                <span style="{{ r.badgeStyle }}">{{ r.badgeText }}</span>
+              </div>
+              <div style="font-size:12.5px;color:#8A917F;line-height:1.7;margin-top:2px;">{{ r.subtitle }}</div>
+            </div>
+            <span style="color:#C7C0B0;">{{ chevronIcon }}</span>
+          </button>
+        </sc-for>
+      </div>
+    </div>
+    </sc-if>
+
+    <!-- ============ TASKS ============ -->
+    <sc-if value="{{ scTasks }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Room tasks" style="animation:rb-fade .28s;">
+      <div style="padding:16px 18px 12px;background:linear-gradient(160deg,#EEF4EC,#FBF8F1);border-bottom:1px solid #EFE8D9;">
+        <button onClick="{{ goRooms }}" style="display:flex;align-items:center;gap:4px;font-size:13px;color:#5B6356;background:none;border:none;cursor:pointer;padding:0;margin-bottom:10px;">{{ backIcon }}{{ t.allRooms }}</button>
+        <div style="display:flex;align-items:center;gap:12px;">
+          <div style="width:48px;height:48px;border-radius:14px;background:#fff;border:1px solid #E4EEE1;display:flex;align-items:center;justify-content:center;color:#3E8E4F;">{{ roomIconEl }}</div>
+          <div>
+            <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:21px;color:#2E3A2E;margin:0;line-height:1.4;">{{ roomName }}</h1>
+            <div style="font-size:12.5px;color:#7C8474;line-height:1.6;">{{ roomTaskSummary }}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="rb-scroll" style="display:flex;gap:8px;padding:12px 18px 4px;overflow-x:auto;">
+        <sc-for list="{{ cycleFilters }}" as="f" hint-placeholder-count="4">
+          <button onClick="{{ f.select }}" style="{{ f.style }}">{{ f.label }}</button>
+        </sc-for>
+      </div>
+
+      <sc-if value="{{ roomEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:40px 24px;text-align:center;">
+          <div style="width:76px;height:76px;border-radius:22px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;color:#B4AB95;margin:0 auto 14px;">{{ bigBoxIcon }}</div>
+          <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#5B6356;line-height:1.5;">{{ t.roomEmptyTitle }}</div>
+          <p style="font-size:13px;color:#8A917F;line-height:1.85;margin:6px 0 16px;">{{ t.roomEmptySub }}</p>
+          <button onClick="{{ addSample }}" style="background:#3E8E4F;color:#fff;border:none;border-radius:12px;padding:11px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">{{ plusIcon }}{{ t.addFirstTask }}</button>
+        </div>
+      </sc-if>
+
+      <sc-if value="{{ roomHasTasks }}" hint-placeholder-val="{{ true }}">
+      <div style="padding:8px 18px 0;display:flex;flex-direction:column;gap:10px;">
+        <sc-for list="{{ roomTasks }}" as="tk" hint-placeholder-count="4">
+          <div style="background:#fff;border:1px solid #EFE8D9;border-radius:16px;padding:13px 14px;{{ tk.rowExtra }}">
+            <div style="display:flex;align-items:center;gap:12px;">
+              <div style="width:40px;height:40px;border-radius:12px;background:{{ tk.cycleBg }};display:flex;align-items:center;justify-content:center;color:{{ tk.cycleColor }};flex-shrink:0;">{{ tk.cycleIconEl }}</div>
+              <div style="flex:1;min-width:0;">
+                <div style="font-weight:600;font-size:15px;color:#2E3A2E;line-height:1.6;">{{ tk.name }}</div>
+                <div style="display:flex;align-items:center;gap:7px;margin-top:3px;flex-wrap:wrap;">
+                  <span style="font-size:11px;font-weight:700;color:{{ tk.cycleColor }};background:{{ tk.cycleBg }};padding:2px 8px;border-radius:20px;line-height:1.7;">{{ tk.cycleLabel }}</span>
+                  <span style="{{ tk.statusStyle }}">{{ tk.statusLabel }}</span>
+                </div>
+              </div>
+              <button onClick="{{ tk.check }}" aria-label="{{ tk.checkAria }}" style="{{ tk.checkBtnStyle }}">{{ tk.checkBtnInner }}</button>
+            </div>
+            <div style="font-size:11.5px;color:#A79A85;line-height:1.6;margin-top:9px;padding-top:9px;border-top:1px dashed #EFE8D9;display:flex;align-items:center;gap:6px;">{{ clockIcon }}{{ t.lastDone }}: {{ tk.lastLabel }}</div>
+          </div>
+        </sc-for>
+      </div>
+      </sc-if>
+    </div>
+    </sc-if>
+
+    <!-- ============ HISTORY ============ -->
+    <sc-if value="{{ scHistory }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="History" style="animation:rb-fade .28s;padding:18px 18px 0;">
+      <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:22px;color:#2E3A2E;margin:0;line-height:1.5;">{{ t.historyTitle }}</h1>
+      <p style="font-size:13px;color:#8A917F;margin:5px 0 14px;line-height:1.85;">{{ t.historySub }}</p>
+
+      <sc-if value="{{ historyEmpty }}" hint-placeholder-val="{{ false }}">
+        <div style="padding:44px 24px;text-align:center;">
+          <div style="width:76px;height:76px;border-radius:22px;background:#F1EFE6;display:flex;align-items:center;justify-content:center;color:#B4AB95;margin:0 auto 14px;">{{ bigClockIcon }}</div>
+          <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:17px;color:#5B6356;line-height:1.5;">{{ t.historyEmptyTitle }}</div>
+          <p style="font-size:13px;color:#8A917F;line-height:1.85;margin:6px 0 16px;">{{ t.historyEmptySub }}</p>
+          <button onClick="{{ goRooms }}" style="background:#3E8E4F;color:#fff;border:none;border-radius:12px;padding:11px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">{{ t.startChores }}</button>
+        </div>
+      </sc-if>
+
+      <sc-for list="{{ historyGroups }}" as="g" hint-placeholder-count="2">
+        <div style="margin-bottom:16px;">
+          <div style="font-size:12px;font-weight:700;color:#A29A88;letter-spacing:.03em;margin:4px 2px 8px;">{{ g.dateLabel }}</div>
+          <div style="display:flex;flex-direction:column;gap:8px;">
+            <sc-for list="{{ g.items }}" as="h" hint-placeholder-count="3">
+              <div style="background:#fff;border:1px solid #EFE8D9;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:12px;">
+                <div style="width:36px;height:36px;border-radius:11px;background:#E4F0E2;display:flex;align-items:center;justify-content:center;color:#3E8E4F;flex-shrink:0;">{{ checkIcon }}</div>
+                <div style="flex:1;min-width:0;">
+                  <div style="font-weight:600;font-size:14px;color:#2E3A2E;line-height:1.6;">{{ h.taskName }}</div>
+                  <div style="font-size:11.5px;color:#8A917F;line-height:1.7;">{{ h.roomName }} · {{ h.cycleLabel }}</div>
+                </div>
+                <div style="text-align:right;flex-shrink:0;">
+                  <div style="font-size:12.5px;font-weight:700;color:#5B6356;line-height:1.5;">{{ h.timeLabel }}</div>
+                  <div style="font-size:10px;color:#B7AE9A;font-family:'Nunito',sans-serif;letter-spacing:.02em;line-height:1.5;">{{ h.recId }}</div>
+                </div>
+              </div>
+            </sc-for>
+          </div>
+        </div>
+      </sc-for>
+    </div>
+    </sc-if>
+
+    <!-- ============ EMPTY (demo) ============ -->
+    <sc-if value="{{ scEmpty }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Empty state" style="animation:rb-fade .28s;padding:64px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;">
+      <div style="width:96px;height:96px;border-radius:28px;background:#EEF4EC;display:flex;align-items:center;justify-content:center;color:#7FB58C;margin-bottom:18px;">{{ giantHouseIcon }}</div>
+      <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:20px;color:#2E3A2E;margin:0;line-height:1.5;">{{ t.emptyTitle }}</h1>
+      <p style="font-size:13.5px;color:#8A917F;line-height:1.9;margin:8px 0 20px;max-width:280px;">{{ t.emptySub }}</p>
+      <button onClick="{{ goRooms }}" style="background:#3E8E4F;color:#fff;border:none;border-radius:12px;padding:12px 22px;font-weight:700;font-size:14.5px;cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;gap:6px;">{{ plusIcon }}{{ t.emptyCta }}</button>
+    </div>
+    </sc-if>
+
+    <!-- ============ ERROR (demo) ============ -->
+    <sc-if value="{{ scError }}" hint-placeholder-val="{{ false }}">
+    <div data-screen-label="Error" style="animation:rb-fade .28s;padding:64px 28px;text-align:center;display:flex;flex-direction:column;align-items:center;">
+      <div style="width:96px;height:96px;border-radius:28px;background:#FBEEE6;display:flex;align-items:center;justify-content:center;color:#C8703C;margin-bottom:18px;">{{ giantAlertIcon }}</div>
+      <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:40px;color:#C8703C;line-height:1;">404</div>
+      <h1 style="font-family:'Nunito',sans-serif;font-weight:800;font-size:19px;color:#2E3A2E;margin:10px 0 0;line-height:1.5;">{{ t.errorTitle }}</h1>
+      <p style="font-size:13.5px;color:#8A917F;line-height:1.9;margin:8px 0 20px;max-width:290px;">{{ t.errorSub }}</p>
+      <div style="display:flex;gap:10px;">
+        <button onClick="{{ goHome }}" style="background:#3E8E4F;color:#fff;border:none;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">{{ t.backHome }}</button>
+        <button onClick="{{ goRooms }}" style="background:#fff;color:#3E8E4F;border:1px solid #CFE3CC;border-radius:12px;padding:12px 20px;font-weight:700;font-size:14px;cursor:pointer;font-family:inherit;">{{ t.goRoomsBtn }}</button>
+      </div>
+    </div>
+    </sc-if>
+
+  </div>
+
+  <!-- CHECK-IN SHEET -->
+  <sc-if value="{{ checkinOpen }}" hint-placeholder-val="{{ false }}">
+    <div onClick="{{ cancelCheckin }}" style="position:absolute;inset:0;z-index:40;background:rgba(46,58,46,.4);display:flex;align-items:flex-end;animation:rb-fade .18s;">
+      <div onClick="{{ stop }}" style="width:100%;background:#FBF8F1;border-radius:24px 24px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));animation:rb-sheet .28s cubic-bezier(.22,1,.36,1);">
+        <div style="width:40px;height:4px;background:#E4DCCB;border-radius:20px;margin:0 auto 16px;"></div>
+        <div style="display:flex;align-items:center;gap:13px;margin-bottom:16px;">
+          <div style="width:52px;height:52px;border-radius:15px;background:{{ checkinCycleBg }};display:flex;align-items:center;justify-content:center;color:{{ checkinCycleColor }};flex-shrink:0;">{{ checkinIconEl }}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="font-family:'Nunito',sans-serif;font-weight:800;font-size:18px;color:#2E3A2E;line-height:1.45;">{{ checkinTaskName }}</div>
+            <div style="font-size:12.5px;color:#8A917F;line-height:1.6;">{{ checkinRoomName }} · {{ checkinCycleLabel }}</div>
+          </div>
+        </div>
+        <div style="background:#fff;border:1px solid #EFE8D9;border-radius:14px;padding:12px 14px;margin-bottom:16px;">
+          <div style="font-size:12.5px;color:#7C8474;line-height:1.8;">{{ t.checkinNote }}</div>
+          <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+            <span style="color:#3E8E4F;">{{ calendarIcon }}</span>
+            <span style="font-size:13px;font-weight:600;color:#2E3A2E;">{{ checkinStamp }}</span>
+          </div>
+        </div>
+        <button onClick="{{ confirmCheckin }}" style="width:100%;background:#3E8E4F;color:#fff;border:none;border-radius:14px;padding:15px;font-weight:800;font-size:15.5px;cursor:pointer;font-family:'Nunito',sans-serif;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 8px 18px rgba(52,127,69,.28);">{{ checkBigIcon }}{{ t.confirmDone }}</button>
+        <button onClick="{{ cancelCheckin }}" style="width:100%;background:none;color:#8A917F;border:none;padding:13px;font-weight:600;font-size:14px;cursor:pointer;font-family:inherit;margin-top:4px;">{{ t.cancel }}</button>
+      </div>
+    </div>
+  </sc-if>
+
+  <!-- TOAST -->
+  <sc-if value="{{ toastOpen }}" hint-placeholder-val="{{ false }}">
+    <div style="position:absolute;bottom:104px;left:50%;transform:translateX(-50%);z-index:50;background:#2E3A2E;color:#fff;border-radius:14px;padding:12px 14px;display:flex;align-items:center;gap:11px;box-shadow:0 14px 30px rgba(30,25,15,.35);animation:rb-toast .3s cubic-bezier(.22,1,.36,1);width:calc(100% - 40px);max-width:400px;">
+      <div style="width:30px;height:30px;border-radius:9px;background:#4C9A5B;display:flex;align-items:center;justify-content:center;flex-shrink:0;">{{ toastIcon }}</div>
+      <div style="flex:1;min-width:0;">
+        <div style="font-weight:700;font-size:13.5px;line-height:1.5;">{{ toastTitle }}</div>
+        <div style="font-size:11.5px;opacity:.8;line-height:1.5;">{{ toastSub }}</div>
+      </div>
+      <button onClick="{{ undoLast }}" style="background:none;border:none;color:#8FD79E;font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;flex-shrink:0;padding:4px 6px;">{{ t.undo }}</button>
+    </div>
+  </sc-if>
+
+  <!-- BOTTOM NAV -->
+  <div style="position:sticky;bottom:0;z-index:20;background:rgba(251,248,241,.95);backdrop-filter:blur(12px);border-top:1px solid #EFE8D9;padding:8px 12px calc(8px + env(safe-area-inset-bottom));display:flex;justify-content:space-around;">
+    <sc-for list="{{ navItems }}" as="n" hint-placeholder-count="3">
+      <button onClick="{{ n.go }}" aria-label="{{ n.label }}" style="{{ n.style }}">
+        <span style="color:{{ n.color }};">{{ n.iconEl }}</span>
+        <span style="font-size:10.5px;font-weight:{{ n.weight }};color:{{ n.color }};line-height:1.4;">{{ n.label }}</span>
+      </button>
+    </sc-for>
+  </div>
+
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props="{&quot;$preview&quot;:{&quot;width&quot;:440,&quot;height&quot;:880},&quot;embedded&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:false,&quot;tsType&quot;:&quot;boolean&quot;},&quot;initialScreen&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;home&quot;,&quot;rooms&quot;,&quot;tasks&quot;,&quot;history&quot;,&quot;empty&quot;,&quot;error&quot;],&quot;default&quot;:&quot;home&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialRoom&quot;:{&quot;editor&quot;:&quot;enum&quot;,&quot;options&quot;:[&quot;kitchen&quot;,&quot;living&quot;,&quot;bedroom&quot;,&quot;bathroom&quot;,&quot;balcony&quot;,&quot;storage&quot;],&quot;default&quot;:&quot;kitchen&quot;,&quot;tsType&quot;:&quot;string&quot;},&quot;initialCheckin&quot;:{&quot;editor&quot;:null,&quot;default&quot;:&quot;&quot;,&quot;tsType&quot;:&quot;string&quot;}}">
+const DAY = 86400000;
+const INTERVAL = { daily: 1, weekly: 7, season: 90 };
+
+function svg(paths, o) {
+  o = o || {};
+  const size = o.size || 22;
+  const kids = (Array.isArray(paths) ? paths : [paths]).map((d, i) =>
+    React.createElement('path', { key: i, d, fill: 'none' }));
+  return React.createElement('svg', {
+    width: size, height: size, viewBox: '0 0 24 24',
+    stroke: 'currentColor', strokeWidth: o.sw || 2,
+    strokeLinecap: 'round', strokeLinejoin: 'round'
+  }, kids);
+}
+
+const ICONS = {
+  home: ['m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z', 'M9 22V12h6v10'],
+  grid: ['M3 3h7v7H3z', 'M14 3h7v7h-7z', 'M14 14h7v7h-7z', 'M3 14h7v7H3z'],
+  clock: ['M12 8v4l3 2', 'M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0z'],
+  check: ['M20 6 9 17l-5-5'],
+  chevron: ['m9 6 6 6-6 6'],
+  back: ['m15 6-6 6 6 6'],
+  plus: ['M12 5v14', 'M5 12h14'],
+  x: ['M18 6 6 18', 'M6 6l12 12'],
+  menu: ['M4 6h16', 'M4 12h16', 'M4 18h16'],
+  alert: ['M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z', 'M12 9v4', 'M12 17h.01'],
+  reset: ['M3 2v6h6', 'M3.51 15a9 9 0 1 0 2.13-9.36L3 8'],
+  calendar: ['M8 2v4', 'M16 2v4', 'M3 10h18', 'M5 4h14a2 2 0 0 1 2 2v13a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z'],
+  kitchen: ['M4 11h16', 'M6 11v6a3 3 0 0 0 3 3h6a3 3 0 0 0 3-3v-6', 'M9 11V7a3 3 0 0 1 6 0v4'],
+  sofa: ['M3 11v-1a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v1', 'M2 12a2 2 0 0 1 2 2v3h16v-3a2 2 0 0 1 2-2', 'M5 17v2', 'M19 17v2'],
+  bed: ['M3 20V9a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v11', 'M3 14h18', 'M7 11h4'],
+  bath: ['M4 12V6a2 2 0 0 1 4 0', 'M2 12h20v3a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5z', 'M7 20l-1 2', 'M18 20l1 2'],
+  plant: ['M12 22V10', 'M12 14c-2.5 0-5-1.5-5-5 3 0 5 1.5 5 4.5', 'M12 12c2.5 0 5-1.5 5-5-3 0-5 1.5-5 4.5'],
+  box: ['m21 8-9-5-9 5 9 5 9-5z', 'M3 8v8l9 5 9-5V8', 'M12 13v8'],
+  sun: ['M16 12a4 4 0 1 1-8 0 4 4 0 0 1 8 0z', 'M12 3v2', 'M12 19v2', 'm5.6 5.6 1.4 1.4', 'm17 17 1.4 1.4', 'M3 12h2', 'M19 12h2', 'm5.6 18.4 1.4-1.4', 'm17 7 1.4-1.4'],
+  refresh: ['M21 12a9 9 0 1 1-2.64-6.36', 'M21 4v5h-5'],
+  leaf: ['M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8a7 7 0 0 1-7 7', 'M2 21c0-3 1.85-5.36 5.08-6'],
+};
+
+class Component extends DCLogic {
+  state = { lang: 'th', screen: 'home', roomId: null, filter: 'all', menuOpen: false, checkin: null, toast: null };
+
+  componentDidMount() {
+    try {
+      const l = localStorage.getItem('rh_lang'); if (l) this.setState({ lang: l });
+      const d = localStorage.getItem('rh_done'); this._done = d ? JSON.parse(d) : {};
+      const h = localStorage.getItem('rh_hist'); this._hist = h ? JSON.parse(h) : null;
+      const rc = localStorage.getItem('rh_rec'); this._rec = rc ? parseInt(rc) : 1043;
+    } catch (e) { this._done = {}; }
+    if (!this._done) this._done = {};
+    if (!this._hist) this._hist = this.seedHistory();
+    if (!this._rec) this._rec = 1043;
+    this._base = this.seedTasks();
+    const p = this.props || {};
+    const patch = {};
+    if (p.initialScreen) patch.screen = p.initialScreen;
+    if (p.initialRoom) patch.roomId = p.initialRoom;
+    if (p.initialCheckin) { const tk = this._base.find(x => x.id === p.initialCheckin); if (tk) { patch.screen = 'tasks'; patch.roomId = tk.room; patch.checkin = tk; } }
+    if (Object.keys(patch).length) this.setState(patch);
+    this.forceUpdate();
+  }
+
+  seedTasks() {
+    return [
+      { id: 'k1', room: 'kitchen', th: 'ล้างจานหลังมื้ออาหาร', en: 'Wash dishes after meals', cycle: 'daily', ago: 0 },
+      { id: 'k2', room: 'kitchen', th: 'เช็ดเคาน์เตอร์และเตา', en: 'Wipe counter & stove', cycle: 'daily', ago: 2 },
+      { id: 'k3', room: 'kitchen', th: 'ถูพื้นครัว', en: 'Mop kitchen floor', cycle: 'weekly', ago: 16 },
+      { id: 'k4', room: 'kitchen', th: 'ล้างเครื่องดูดควัน', en: 'Clean range hood filter', cycle: 'season', ago: 120 },
+      { id: 'l1', room: 'living', th: 'จัดหมอนและเก็บโซฟา', en: 'Tidy sofa & cushions', cycle: 'daily', ago: 0 },
+      { id: 'l2', room: 'living', th: 'เช็ดโต๊ะกลางและทีวี', en: 'Wipe table & TV stand', cycle: 'daily', ago: 1 },
+      { id: 'l3', room: 'living', th: 'ดูดฝุ่นพรม', en: 'Vacuum the rug', cycle: 'weekly', ago: 5 },
+      { id: 'l4', room: 'living', th: 'เช็ดกระจกหน้าต่าง', en: 'Clean window glass', cycle: 'season', ago: 130 },
+      { id: 'b1', room: 'bedroom', th: 'จัดเตียงตอนเช้า', en: 'Make the bed', cycle: 'daily', ago: 0 },
+      { id: 'b2', room: 'bedroom', th: 'ปัดฝุ่นหัวเตียงและโคมไฟ', en: 'Dust headboard & lamp', cycle: 'weekly', ago: 4 },
+      { id: 'b3', room: 'bedroom', th: 'เปลี่ยนผ้าปูที่นอน', en: 'Change bed sheets', cycle: 'weekly', ago: 16 },
+      { id: 'w1', room: 'bathroom', th: 'ล้างพื้นห้องน้ำ', en: 'Rinse bathroom floor', cycle: 'daily', ago: 2 },
+      { id: 'w2', room: 'bathroom', th: 'เช็ดกระจกและอ่างล้างหน้า', en: 'Wipe mirror & sink', cycle: 'weekly', ago: 3 },
+      { id: 'w3', room: 'bathroom', th: 'ขัดโถสุขภัณฑ์', en: 'Scrub the toilet', cycle: 'weekly', ago: 15 },
+      { id: 'w4', room: 'bathroom', th: 'เปลี่ยนผ้าเช็ดตัว', en: 'Swap fresh towels', cycle: 'weekly', ago: 6 },
+      { id: 'p1', room: 'balcony', th: 'รดน้ำต้นไม้', en: 'Water the plants', cycle: 'daily', ago: 1 },
+      { id: 'p2', room: 'balcony', th: 'กวาดและถูระเบียง', en: 'Sweep & mop balcony', cycle: 'weekly', ago: 20 },
+    ];
+  }
+
+  seedHistory() {
+    const now = Date.now();
+    return [
+      { rec: 'CHK-1042', th: 'จัดเตียงตอนเช้า', en: 'Make the bed', roomTh: 'ห้องนอน', roomEn: 'Bedroom', cycle: 'daily', ts: now - 3 * 3600000 },
+      { rec: 'CHK-1041', th: 'ล้างจานหลังมื้ออาหาร', en: 'Wash dishes after meals', roomTh: 'ครัว', roomEn: 'Kitchen', cycle: 'daily', ts: now - 5 * 3600000 },
+      { rec: 'CHK-1040', th: 'รดน้ำต้นไม้', en: 'Water the plants', roomTh: 'ระเบียง', roomEn: 'Balcony', cycle: 'daily', ts: now - 8 * 3600000 },
+      { rec: 'CHK-1039', th: 'ดูดฝุ่นพรม', en: 'Vacuum the rug', roomTh: 'ห้องนั่งเล่น', roomEn: 'Living room', cycle: 'weekly', ts: now - DAY - 2 * 3600000 },
+      { rec: 'CHK-1038', th: 'เช็ดกระจกและอ่างล้างหน้า', en: 'Wipe mirror & sink', roomTh: 'ห้องน้ำ', roomEn: 'Bathroom', cycle: 'weekly', ts: now - DAY - 6 * 3600000 },
+      { rec: 'CHK-1037', th: 'เปลี่ยนผ้าเช็ดตัว', en: 'Swap fresh towels', roomTh: 'ห้องน้ำ', roomEn: 'Bathroom', cycle: 'weekly', ts: now - 2 * DAY - 3600000 },
+    ];
+  }
+
+  rooms() {
+    return [
+      { id: 'kitchen', th: 'ครัว', en: 'Kitchen', icon: 'kitchen' },
+      { id: 'living', th: 'ห้องนั่งเล่น', en: 'Living room', icon: 'sofa' },
+      { id: 'bedroom', th: 'ห้องนอน', en: 'Bedroom', icon: 'bed' },
+      { id: 'bathroom', th: 'ห้องน้ำ', en: 'Bathroom', icon: 'bath' },
+      { id: 'balcony', th: 'ระเบียง', en: 'Balcony', icon: 'plant' },
+      { id: 'storage', th: 'ห้องเก็บของ', en: 'Storage room', icon: 'box' },
+    ];
+  }
+
+  L() {
+    const th = this.state.lang === 'th';
+    return {
+      brand: 'รอบบ้าน', th_: th,
+      tagline: th ? 'จัดงานบ้านตามห้อง' : 'Chores, room by room',
+      menu: th ? 'เมนู' : 'Menu',
+      demoStates: th ? 'ดูสถานะตัวอย่าง' : 'Demo states',
+      viewEmpty: th ? 'หน้าว่าง (ยังไม่มีห้อง)' : 'Empty state',
+      viewError: th ? 'หน้าไม่พบ (404)' : 'Not found (404)',
+      resetData: th ? 'รีเซ็ตข้อมูลตัวอย่าง' : 'Reset sample data',
+      homeTitle: th ? 'วันนี้บ้านเป็นยังไงบ้าง' : "How's the house today?",
+      todayProgress: th ? 'งานวันนี้' : "Today's chores",
+      longOverdue: th ? 'มุมที่ค้างนานสุด' : 'Corners left longest',
+      byRoom: th ? 'ดูตามห้อง' : 'By room',
+      seeAll: th ? 'ดูทั้งหมด' : 'See all',
+      roomsTitle: th ? 'ห้องในบ้าน' : 'Rooms',
+      roomsSub: th ? 'แตะห้องเพื่อดูงานที่ต้องทำและเช็กอินเมื่อเสร็จ' : 'Tap a room to see its chores and check in when done.',
+      allRooms: th ? 'ทุกห้อง' : 'All rooms',
+      lastDone: th ? 'ทำล่าสุด' : 'Last done',
+      historyTitle: th ? 'ประวัติการทำงาน' : 'History',
+      historySub: th ? 'บันทึกทุกครั้งที่เช็กอินเสร็จ พร้อมเวลาและรหัสอ้างอิง' : 'Every check-in, logged with time and reference id.',
+      historyEmptyTitle: th ? 'ยังไม่มีประวัติ' : 'No history yet',
+      historyEmptySub: th ? 'เมื่อคุณเช็กอินงานเสร็จ รายการจะมาโผล่ที่นี่' : 'Check in a finished chore and it will show up here.',
+      startChores: th ? 'เริ่มจากเลือกห้อง' : 'Pick a room to start',
+      roomEmptyTitle: th ? 'ห้องนี้ยังไม่มีงาน' : 'No chores in this room',
+      roomEmptySub: th ? 'เพิ่มงานแรกเพื่อเริ่มตั้งรอบทำความสะอาด' : 'Add the first chore to start a cleaning cycle.',
+      addFirstTask: th ? 'เพิ่มงานแรก' : 'Add first chore',
+      emptyTitle: th ? 'ยังไม่ได้ตั้งห้องไว้เลย' : 'No rooms set up yet',
+      emptySub: th ? 'เริ่มจากเพิ่มห้องในบ้าน แล้วใส่งานที่ต้องทำในแต่ละมุม' : 'Add the rooms in your home, then list the chores for each corner.',
+      emptyCta: th ? 'เพิ่มห้องแรก' : 'Add your first room',
+      errorTitle: th ? 'ไม่พบหน้าที่คุณเปิด' : "We can't find that page",
+      errorSub: th ? 'ลิงก์อาจหมดอายุหรือห้องนี้ถูกลบไปแล้ว ลองกลับไปหน้าหลักหรือเลือกห้องใหม่' : 'The link may have expired or the room was removed. Head back home or pick a room.',
+      backHome: th ? 'กลับหน้าหลัก' : 'Back home',
+      goRoomsBtn: th ? 'ไปที่ห้อง' : 'Go to rooms',
+      checkinNote: th ? 'ยืนยันว่าทำงานนี้เสร็จแล้ว ระบบจะบันทึกเวลาและตั้งรอบถัดไปให้อัตโนมัติ' : 'Confirm this chore is done. We log the time and set the next cycle automatically.',
+      confirmDone: th ? 'เช็กอินว่าเสร็จแล้ว' : 'Check in as done',
+      cancel: th ? 'ยกเลิก' : 'Cancel',
+      undo: th ? 'เลิกทำ' : 'Undo',
+      nav_home: th ? 'หน้าหลัก' : 'Home',
+      nav_rooms: th ? 'ห้อง' : 'Rooms',
+      nav_history: th ? 'ประวัติ' : 'History',
+      cy_all: th ? 'ทั้งหมด' : 'All',
+      cy_daily: th ? 'รายวัน' : 'Daily',
+      cy_weekly: th ? 'รายสัปดาห์' : 'Weekly',
+      cy_season: th ? 'ตามฤดู' : 'Seasonal',
+      st_fresh: th ? 'เรียบร้อย' : 'Fresh',
+      st_due: th ? 'ถึงรอบแล้ว' : 'Due now',
+      toastTitle: th ? 'เช็กอินเรียบร้อย' : 'Checked in',
+    };
+  }
+
+  greet() {
+    const h = new Date().getHours();
+    const th = this.state.lang === 'th';
+    if (h < 12) return th ? 'สวัสดีตอนเช้า' : 'Good morning';
+    if (h < 17) return th ? 'สวัสดีตอนบ่าย' : 'Good afternoon';
+    return th ? 'สวัสดีตอนเย็น' : 'Good evening';
+  }
+
+  lastDoneMs(tk) {
+    if (this._done && this._done[tk.id]) return this._done[tk.id];
+    return Date.now() - tk.ago * DAY;
+  }
+  daysSince(tk) { return Math.floor((Date.now() - this.lastDoneMs(tk)) / DAY); }
+  status(tk) {
+    const iv = INTERVAL[tk.cycle], ds = this.daysSince(tk), past = ds - iv;
+    if (ds < iv) return { level: 'fresh', past };
+    if (past >= iv) return { level: 'long', past };
+    return { level: 'due', past };
+  }
+  cycleLabel(c) { const t = this.L(); return c === 'daily' ? t.cy_daily : c === 'weekly' ? t.cy_weekly : t.cy_season; }
+  cycleTheme(c) {
+    if (c === 'daily') return { color: '#3E8E4F', bg: '#E9F3E7', icon: 'sun' };
+    if (c === 'weekly') return { color: '#4B7FA6', bg: '#E7EFF6', icon: 'refresh' };
+    return { color: '#B9863C', bg: '#F6EEDC', icon: 'leaf' };
+  }
+  lastLabel(ds) {
+    const th = this.state.lang === 'th';
+    if (ds <= 0) return th ? 'วันนี้' : 'Today';
+    if (ds === 1) return th ? 'เมื่อวาน' : 'Yesterday';
+    return th ? ds + ' วันก่อน' : ds + ' days ago';
+  }
+  daysLabel(st) {
+    const th = this.state.lang === 'th';
+    if (st.past <= 0) return th ? 'ถึงรอบวันนี้' : 'Due today';
+    return th ? 'เลยกำหนด ' + st.past + ' วัน' : st.past + 'd overdue';
+  }
+  roomName(r) { return this.state.lang === 'th' ? r.th : r.en; }
+  taskName(tk) { return this.state.lang === 'th' ? tk.th : tk.en; }
+
+  persist() {
+    try {
+      localStorage.setItem('rh_lang', this.state.lang);
+      localStorage.setItem('rh_done', JSON.stringify(this._done || {}));
+      localStorage.setItem('rh_hist', JSON.stringify(this._hist || []));
+      localStorage.setItem('rh_rec', String(this._rec || 1043));
+    } catch (e) {}
+  }
+
+  setLang(l) { this.setState({ lang: l }); setTimeout(() => this.persist(), 0); }
+  go(s) { this.setState({ screen: s, menuOpen: false }); }
+  openRoom(id) { this.setState({ screen: 'tasks', roomId: id, filter: 'all', menuOpen: false }); }
+
+  doCheckin() {
+    const tk = this.state.checkin; if (!tk) return;
+    this._done = Object.assign({}, this._done, { [tk.id]: Date.now() });
+    this._rec = (this._rec || 1043) + 1;
+    const rm = this.rooms().find(r => r.id === tk.room);
+    const entry = { rec: 'CHK-' + this._rec, th: tk.th, en: tk.en, roomTh: rm.th, roomEn: rm.en, cycle: tk.cycle, ts: Date.now() };
+    this._lastEntry = entry;
+    this._hist = [entry].concat(this._hist || []);
+    this.persist();
+    if (this._tt) clearTimeout(this._tt);
+    this.setState({ checkin: null, toast: tk });
+    this._tt = setTimeout(() => this.setState({ toast: null }), 4200);
+  }
+  undoLast() {
+    const tk = this.state.toast; if (!tk) return;
+    if (this._lastEntry) this._hist = (this._hist || []).filter(h => h.rec !== this._lastEntry.rec);
+    if (this._done) delete this._done[tk.id];
+    this._done = Object.assign({}, this._done);
+    this.persist();
+    if (this._tt) clearTimeout(this._tt);
+    this.setState({ toast: null });
+  }
+  reset() {
+    this._done = {}; this._hist = this.seedHistory(); this._rec = 1043;
+    this.persist();
+    this.setState({ menuOpen: false, screen: 'home', toast: null });
+  }
+
+  renderVals() {
+    const t = this.L();
+    const th = this.state.lang === 'th';
+    const base = this._base || [];
+    const sc = this.state.screen;
+    const now = new Date();
+
+    const ico = (n, col) => svg(ICONS[n], { size: col || 22 });
+
+    // rooms with computed stats
+    const roomStats = this.rooms().map(r => {
+      const tks = base.filter(x => x.room === r.id);
+      let pending = 0, longC = 0, worst = -1;
+      tks.forEach(x => { const s = this.status(x); if (s.level !== 'fresh') pending++; if (s.level === 'long') longC++; if (s.level !== 'fresh' && s.past > worst) worst = s.past; });
+      const total = tks.length;
+      const freshPct = total ? Math.round((total - pending) / total * 100) : 100;
+      return { r, total, pending, longC, freshPct, worst };
+    });
+
+    const badgeFor = (rs) => {
+      if (rs.total === 0) return { txt: th ? 'ยังไม่มีงาน' : 'No chores', style: 'font-size:11px;font-weight:700;color:#9C9484;background:#F1EFE6;padding:2px 9px;border-radius:20px;line-height:1.7;' };
+      if (rs.pending === 0) return { txt: th ? 'เรียบร้อย' : 'All done', style: 'font-size:11px;font-weight:700;color:#3E8E4F;background:#E4F0E2;padding:2px 9px;border-radius:20px;line-height:1.7;' };
+      if (rs.longC > 0) return { txt: (th ? 'ค้าง ' : '') + rs.pending + (th ? ' งาน' : ' left'), style: 'font-size:11px;font-weight:700;color:#B04A2F;background:#FBEAE1;padding:2px 9px;border-radius:20px;line-height:1.7;' };
+      return { txt: (th ? 'ค้าง ' : '') + rs.pending + (th ? ' งาน' : ' left'), style: 'font-size:11px;font-weight:700;color:#B9863C;background:#F6EEDC;padding:2px 9px;border-radius:20px;line-height:1.7;' };
+    };
+
+    const roomsView = roomStats.map(rs => {
+      const b = badgeFor(rs);
+      let sub;
+      if (rs.total === 0) sub = th ? 'แตะเพื่อเพิ่มงานแรกของห้องนี้' : 'Tap to add the first chore';
+      else if (rs.pending === 0) sub = th ? 'ทุกงานทำครบตามรอบแล้ว' : 'Everything is on schedule';
+      else sub = th ? (rs.total + ' งานทั้งหมด · ค้างนานสุด ' + rs.worst + ' วัน') : (rs.total + ' chores · longest ' + rs.worst + 'd overdue');
+      return { name: this.roomName(rs.r), iconEl: ico(rs.r.icon, 24), badgeText: b.txt, badgeStyle: b.style, subtitle: sub, open: () => this.openRoom(rs.r.id) };
+    });
+
+    const roomsHome = roomStats.filter(rs => rs.total > 0).slice(0, 4).map(rs => {
+      const b = badgeFor(rs);
+      const barCol = rs.pending === 0 ? '#4C9A5B' : rs.longC > 0 ? '#C8703C' : '#C7A24D';
+      return { name: this.roomName(rs.r), iconEl: ico(rs.r.icon, 22), badgeText: b.txt, badgeStyle: b.style,
+        barStyle: 'width:' + rs.freshPct + '%;height:100%;background:' + barCol + ';border-radius:20px;', open: () => this.openRoom(rs.r.id) };
+    });
+
+    // house totals
+    let total = 0, done = 0;
+    base.forEach(x => { total++; if (this.status(x).level === 'fresh') done++; });
+    const pct = total ? Math.round(done / total * 100) : 0;
+    const C = 2 * Math.PI * 32;
+    const progressRing = React.createElement('svg', { width: 76, height: 76, viewBox: '0 0 76 76' }, [
+      React.createElement('circle', { key: 'b', cx: 38, cy: 38, r: 32, fill: 'none', stroke: 'rgba(255,255,255,.25)', strokeWidth: 8 }),
+      React.createElement('circle', { key: 'f', cx: 38, cy: 38, r: 32, fill: 'none', stroke: '#fff', strokeWidth: 8, strokeLinecap: 'round', strokeDasharray: C, strokeDashoffset: C * (1 - pct / 100), transform: 'rotate(-90 38 38)' }),
+      React.createElement('text', { key: 't', x: 38, y: 43, textAnchor: 'middle', fill: '#fff', fontSize: 19, fontWeight: 800, fontFamily: 'Nunito' }, pct + '%')
+    ]);
+    const pendingTotal = total - done;
+    const houseHeadline = pendingTotal === 0 ? (th ? 'บ้านสะอาดครบทุกมุม' : 'Every corner is clean')
+      : (th ? ('เหลืออีก ' + pendingTotal + ' งาน') : (pendingTotal + ' chores left'));
+    const houseSub = th ? ('ทำแล้ว ' + done + ' จาก ' + total + ' งานตามรอบ') : ('Done ' + done + ' of ' + total + ' scheduled');
+
+    // top overdue
+    const withStatus = base.map(x => ({ x, s: this.status(x) })).filter(o => o.s.level !== 'fresh');
+    withStatus.sort((a, b) => b.s.past - a.s.past);
+    const longList = withStatus.filter(o => o.s.level === 'long');
+    const topOverdue = (longList.length ? longList : withStatus).slice(0, 4).map(o => {
+      const rm = this.rooms().find(r => r.id === o.x.room);
+      return { taskName: this.taskName(o.x), roomName: this.roomName(rm), cycleLabel: this.cycleLabel(o.x.cycle),
+        iconEl: ico(rm.icon, 20), daysLabel: this.daysLabel(o.s), lastLabel: this.lastLabel(this.daysSince(o.x)),
+        open: () => this.openRoom(o.x.room) };
+    });
+
+    // current room tasks
+    const curRoom = this.rooms().find(r => r.id === this.state.roomId) || this.rooms()[0];
+    let roomTasksAll = base.filter(x => x.room === curRoom.id);
+    const flt = this.state.filter;
+    const roomTasksF = flt === 'all' ? roomTasksAll : roomTasksAll.filter(x => x.cycle === flt);
+    const roomTasks = roomTasksF.map(x => {
+      const s = this.status(x), cth = this.cycleTheme(x.cycle);
+      let statusStyle, statusLabel;
+      if (s.level === 'fresh') { statusStyle = 'font-size:11px;font-weight:700;color:#3E8E4F;background:#E4F0E2;padding:2px 8px;border-radius:20px;line-height:1.7;'; statusLabel = t.st_fresh; }
+      else if (s.level === 'long') { statusStyle = 'font-size:11px;font-weight:700;color:#B04A2F;background:#FBEAE1;padding:2px 8px;border-radius:20px;line-height:1.7;'; statusLabel = this.daysLabel(s); }
+      else { statusStyle = 'font-size:11px;font-weight:700;color:#B9863C;background:#F6EEDC;padding:2px 8px;border-radius:20px;line-height:1.7;'; statusLabel = t.st_due; }
+      const fresh = s.level === 'fresh';
+      const checkBtnStyle = 'width:42px;height:42px;border-radius:13px;flex-shrink:0;cursor:pointer;display:flex;align-items:center;justify-content:center;border:1.5px solid ' +
+        (fresh ? '#DDE7DA;background:#F1F6EF;color:#8FB79A' : '#3E8E4F;background:#3E8E4F;color:#fff');
+      return { name: this.taskName(x), cycleLabel: this.cycleLabel(x.cycle), cycleColor: cth.color, cycleBg: cth.bg,
+        cycleIconEl: ico(cth.icon, 20), statusStyle, statusLabel, lastLabel: this.lastLabel(this.daysSince(x)),
+        rowExtra: s.level === 'long' ? 'border-color:#F3D9CC;' : '',
+        checkBtnStyle, checkBtnInner: svg(ICONS.check, { size: 20 }),
+        checkAria: (th ? 'เช็กอินเสร็จ: ' : 'Check in: ') + this.taskName(x),
+        check: () => this.setState({ checkin: x }) };
+    });
+    const roomPending = roomTasksAll.filter(x => this.status(x).level !== 'fresh').length;
+    const roomTaskSummary = roomTasksAll.length === 0 ? (th ? 'ยังไม่มีงานในห้องนี้' : 'No chores yet')
+      : (th ? (roomTasksAll.length + ' งาน · ค้าง ' + roomPending) : (roomTasksAll.length + ' chores · ' + roomPending + ' pending'));
+
+    const cycleFilters = [['all', t.cy_all], ['daily', t.cy_daily], ['weekly', t.cy_weekly], ['season', t.cy_season]].map(([k, lab]) => {
+      const active = flt === k;
+      return { label: lab, select: () => this.setState({ filter: k }),
+        style: 'flex-shrink:0;padding:7px 15px;border-radius:20px;font-size:13px;font-weight:700;cursor:pointer;font-family:inherit;border:1px solid ' +
+          (active ? '#3E8E4F;background:#3E8E4F;color:#fff' : '#E6DECE;background:#fff;color:#6E7568') };
+    });
+
+    // history groups
+    const dateKey = (ts) => { const d = new Date(ts); return d.getFullYear() + '-' + d.getMonth() + '-' + d.getDate(); };
+    const todayK = dateKey(now.getTime()), yK = dateKey(now.getTime() - DAY);
+    const months_th = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const months_en = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const dateLabel = (ts) => {
+      const k = dateKey(ts); const d = new Date(ts);
+      if (k === todayK) return th ? 'วันนี้' : 'Today';
+      if (k === yK) return th ? 'เมื่อวาน' : 'Yesterday';
+      return th ? (d.getDate() + ' ' + months_th[d.getMonth()]) : (months_en[d.getMonth()] + ' ' + d.getDate());
+    };
+    const timeLabel = (ts) => { const d = new Date(ts); const hh = String(d.getHours()).padStart(2, '0'); const mm = String(d.getMinutes()).padStart(2, '0'); return hh + ':' + mm + (th ? ' น.' : ''); };
+    const groups = [];
+    (this._hist || []).forEach(h => {
+      const dl = dateLabel(h.ts);
+      let g = groups.find(x => x.dateLabel === dl);
+      if (!g) { g = { dateLabel: dl, items: [] }; groups.push(g); }
+      g.items.push({ taskName: th ? h.th : h.en, roomName: th ? h.roomTh : h.roomEn, cycleLabel: this.cycleLabel(h.cycle), timeLabel: timeLabel(h.ts), recId: h.rec });
+    });
+
+    // nav
+    const navDef = [['home', 'home', t.nav_home], ['grid', 'rooms', t.nav_rooms], ['clock', 'history', t.nav_history]];
+    const navItems = navDef.map(([icon, target, label]) => {
+      const active = (target === 'rooms') ? (sc === 'rooms' || sc === 'tasks') : sc === target;
+      return { label, iconEl: ico(icon, 23), color: active ? '#3E8E4F' : '#A29A88', weight: active ? 800 : 600,
+        style: 'display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:none;cursor:pointer;padding:6px 18px;font-family:inherit;',
+        go: () => this.go(target) };
+    });
+
+    // checkin sheet
+    const ck = this.state.checkin;
+    let checkinData = {};
+    if (ck) {
+      const rm = this.rooms().find(r => r.id === ck.room); const cth = this.cycleTheme(ck.cycle);
+      const stamp = new Date();
+      const stampStr = (th ? (stamp.getDate() + ' ' + months_th[stamp.getMonth()]) : (months_en[stamp.getMonth()] + ' ' + stamp.getDate())) + ' · ' + timeLabel(stamp.getTime());
+      checkinData = { checkinTaskName: this.taskName(ck), checkinRoomName: this.roomName(rm), checkinCycleLabel: this.cycleLabel(ck.cycle),
+        checkinCycleColor: cth.color, checkinCycleBg: cth.bg, checkinIconEl: ico(cth.icon, 26), checkinStamp: stampStr };
+    }
+
+    // toast
+    const tst = this.state.toast;
+    const toastSub = tst ? (th ? (this.roomName(this.rooms().find(r => r.id === tst.room)) + ' · ตั้งรอบถัดไปแล้ว') : (this.roomName(this.rooms().find(r => r.id === tst.room)) + ' · next cycle set')) : '';
+
+    const menuItemStyle = 'width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;background:none;border:none;border-radius:9px;cursor:pointer;font-family:inherit;font-size:13.5px;font-weight:600;color:#4B5347;text-align:left;';
+    const menuItemDangerStyle = menuItemStyle.replace('#4B5347', '#B04A2F');
+    const langBtn = (on) => 'padding:5px 11px;border-radius:7px;border:none;cursor:pointer;font-family:Nunito,sans-serif;font-weight:800;font-size:12.5px;' +
+      (on ? 'background:#fff;color:#3E8E4F;box-shadow:0 1px 3px rgba(0,0,0,.08);' : 'background:none;color:#9C9484;');
+
+    return {
+      shellH: this.props && this.props.embedded ? '100%' : '100vh',
+      t, greeting: this.greet(),
+      todayLabel: th ? (now.getDate() + ' ' + months_th[now.getMonth()]) : (months_en[now.getMonth()] + ' ' + now.getDate()),
+      logoIcon: svg(ICONS.home, { size: 20 }), menuIcon: svg(ICONS.menu, { size: 20 }),
+      alertIcon: svg(ICONS.alert, { size: 18 }), chevronIcon: svg(ICONS.chevron, { size: 16 }),
+      backIcon: svg(ICONS.back, { size: 16 }), boxIcon: svg(ICONS.box, { size: 18 }),
+      resetIcon: svg(ICONS.reset, { size: 18 }), clockIcon: svg(ICONS.clock, { size: 14 }),
+      plusIcon: svg(ICONS.plus, { size: 18 }), checkIcon: svg(ICONS.check, { size: 18 }),
+      calendarIcon: svg(ICONS.calendar, { size: 18 }), checkBigIcon: svg(ICONS.check, { size: 20 }),
+      toastIcon: svg(ICONS.check, { size: 18 }),
+      bigBoxIcon: svg(ICONS.box, { size: 34 }), bigClockIcon: svg(ICONS.clock, { size: 34 }),
+      giantHouseIcon: svg(ICONS.home, { size: 44 }), giantAlertIcon: svg(ICONS.alert, { size: 44 }),
+      scHome: sc === 'home', scRooms: sc === 'rooms', scTasks: sc === 'tasks', scHistory: sc === 'history', scEmpty: sc === 'empty', scError: sc === 'error',
+      thBtnStyle: langBtn(th), enBtnStyle: langBtn(!th),
+      setTH: () => this.setLang('th'), setEN: () => this.setLang('en'),
+      toggleMenu: () => this.setState({ menuOpen: !this.state.menuOpen }), closeMenu: () => this.setState({ menuOpen: false }),
+      menuOpen: this.state.menuOpen, stop: (e) => e.stopPropagation(),
+      goHome: () => this.go('home'), goRooms: () => this.go('rooms'), goEmpty: () => this.go('empty'), goError: () => this.go('error'),
+      resetData: () => this.reset(),
+      menuItemStyle, menuItemDangerStyle,
+      progressRing, houseHeadline, houseSub,
+      longCount: longList.length ? longList.length : (withStatus.length),
+      topOverdue, roomsHome, roomsView,
+      roomName: this.roomName(curRoom), roomIconEl: ico(curRoom.icon, 26), roomTaskSummary,
+      cycleFilters, roomTasks, roomEmpty: roomTasksAll.length === 0, roomHasTasks: roomTasksAll.length > 0,
+      addSample: () => this.openRoom('kitchen'),
+      historyGroups: groups, historyEmpty: groups.length === 0,
+      navItems,
+      checkinOpen: !!ck, cancelCheckin: () => this.setState({ checkin: null }), confirmCheckin: () => this.doCheckin(),
+      ...checkinData,
+      toastOpen: !!tst, toastTitle: t.toastTitle, toastSub, undoLast: () => this.undoLast(),
+    };
+  }
+}
+</script>
+</body>
+</html>
