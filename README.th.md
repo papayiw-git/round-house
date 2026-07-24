@@ -11,11 +11,11 @@ Release: https://github.com/papayiw-git/round-house/releases/tag/v0.1.0
 
 ## ภาพประกอบ
 
-![RoundHouse design overview](screenshots/round-house-design-overview.png)
+![RoundHouse design overview](screenshots/round-house-design-overview-th.png)
 
 | หน้าหลัก | งานในห้อง | ประวัติ |
 | --- | --- | --- |
-| ![RoundHouse home](screenshots/round-house-home.png) | ![RoundHouse room tasks](screenshots/round-house-room-tasks.png) | ![RoundHouse history](screenshots/round-house-history.png) |
+| ![RoundHouse home](screenshots/round-house-home-th.png) | ![RoundHouse room tasks](screenshots/round-house-room-tasks-th.png) | ![RoundHouse history](screenshots/round-house-history-th.png) |
 
 ## ไฟล์ที่ส่งมอบ
 
